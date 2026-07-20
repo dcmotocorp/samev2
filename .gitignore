@@ -1,0 +1,22 @@
+# ── Backtesting data folder (not needed for live bot, contains large CSV files) ──
+data/
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+.venv/
+venv/
+env/
+
+# ── Credentials & secrets ─────────────────────────────────────────────────────
+.env
+*.env
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+*.log
+*.bak
+sim_output.txt
