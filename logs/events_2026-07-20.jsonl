@@ -1,0 +1,5 @@
+{"ts": "2026-07-20T22:32:28.899+05:30", "type": "INSTRUMENTS", "lot_size": 65, "expiry": "21JUL2026", "is_expiry_day": false, "future": "nse_fo|61093"}
+{"ts": "2026-07-20T22:32:28.902+05:30", "type": "WARMUP", "prev_ohlc": null, "cpr_type": "UNKNOWN"}
+{"ts": "2026-07-20T22:32:28.968+05:30", "type": "DAY_ROLL", "date": "2026-07-20"}
+{"ts": "2026-07-20T22:32:28.971+05:30", "type": "ATM_SWITCH", "atm": 24250, "ce": "NIFTY2672124250CE", "pe": "NIFTY2672124250PE"}
+{"ts": "2026-07-20T22:32:28.976+05:30", "type": "SESSION_END", "pnl_today": 0.0, "trades": 0, "capital": 50000.0}

@@ -1,0 +1,99 @@
+# ============================================================================
+# Nifty Flash Scalping 50 — Bot Configuration (v1.1 blueprint, 1-lot launch)
+# ALL tunables live here. Code contains NO trading constants.
+# Credentials live ONLY in .env (see .env.example).
+# ============================================================================
+
+mode: paper                # paper | live   (live is NOT implemented yet — order
+                           # module refuses to start in live mode by design)
+
+instrument:
+  underlying: NIFTY
+  index_ws_token: "nse_cm|Nifty 50"
+  strike_interval: 50
+  atm_window_strikes: 1    # subscribe ATM ± N strikes
+  # lot size / freeze qty are ALWAYS read from the scrip master file daily.
+  # This value is only a sanity check: if master differs, master wins + warn.
+  lot_size_sanity: 65
+
+session:                   # all times IST (HH:MM)
+  market_open: "09:15"
+  market_close: "15:30"
+  no_new_trades_after: "15:00"
+  force_flat_at: "15:10"
+  expiry_no_new_longs_after: "14:30"
+  trade_windows:           # Setup 1 prime windows (research)
+    - ["09:30", "11:00"]
+    - ["13:30", "15:00"]
+
+candles:
+  timeframes_s: [60, 300]  # 1m and 5m
+  warmup_sessions: 3       # load N previous sessions from disk for indicator warmup
+  persist_dir: "data/candles"
+
+indicators:
+  ema_fast: 9
+  rsi_period: 14
+  adx_period: 14
+  vol_spike_lookback: 10   # median of last N futures 5m volumes
+  vol_spike_mult: 1.5
+
+regime:
+  adx_min_trend: 20        # ADX >= this and rising => trend, buying allowed
+  adx_block_below: 15      # ADX < this => sideways => NO TRADES (hard)
+  straddle_gate: true      # straddle premium must be above its session VWAP & rising
+  straddle_rising_lookback_s: 180
+  cpr_narrow_pct: 0.15     # CPR width < 0.15% of spot => breakout day
+  # day-1 note: CPR needs previous-day OHLC recorded by this bot; until one
+  # full session is stored, CPR is reported UNKNOWN and excluded from gating.
+
+setup1:                    # VWAP + 9EMA momentum breakout (research Setup 1)
+  enabled: true
+  rsi_long_min: 55
+  rsi_short_max: 45
+  confirm_on_1m: true      # 1m close beyond 5m signal bar extreme required
+  signal_ttl_s: 180        # unconfirmed 5m signal expires after this
+
+risk:                      # 1-lot launch mode — ALL rupee-denominated
+  lots: 1                  # fixed; scaling rules are manual per blueprint §4
+  max_concurrent_positions: 1
+  structure_stop_min_prem: 4.0    # ₹ premium; below this = noise, widen to min
+  structure_stop_max_prem: 8.0    # ₹ premium; above this = SKIP the trade
+  catastrophic_stop_pct: 20.0     # % of entry premium — absolute backstop
+  time_stop_s: 300                # no favourable move in 5 min => flat
+  favourable_move_min_prem: 1.0   # what counts as "favourable move" for time stop
+  momentum_failure_exit: true     # RSI 55->50->45 decay w/o premium expansion
+  momentum_failure_window_s: 600
+  target_premium_points: 12.0     # first (and in launch mode, only) target
+  cost_gate_mult: 2.5             # target must exceed cost_gate_mult * roundtrip cost
+  daily_loss_limit_rs: 1500
+  weekly_loss_limit_rs: 4500
+  max_trades_per_day: 5
+  consecutive_loss_cooldown: {losses: 2, cooldown_min: 45}
+  consecutive_loss_day_stop: 3
+  max_spread_prem: 1.0            # option spread > ₹1 => stand down on that leg
+
+costs:                     # rupee cost model — VERIFY against your Kotak plan
+  brokerage_per_order_rs: 20.0    # set 0 if your plan is zero-brokerage
+  stt_sell_pct_of_premium: 0.1    # STT 0.1% on sell-side premium (Oct-2024 regime)
+  exchange_txn_pct: 0.03503       # NSE options, % of premium, both sides
+  sebi_fee_pct: 0.0001
+  stamp_duty_buy_pct: 0.003
+  gst_pct_on_brokerage_txn: 18.0
+  paper_slippage_ticks: 1         # extra ticks beyond bid/ask assumed in paper fills
+  tick_size: 0.05
+
+paper:
+  starting_capital_rs: 50000
+  fill_requires_quote: true       # no bid/ask in state => reject entry (no fake fills)
+  quote_max_age_s: 5.0            # quotes older than this are stale => reject
+
+feed:
+  record_ticks: true              # record every live tick to data/ticks/ for replay
+  record_dir: "data/ticks"
+  stale_feed_stand_down_s: 10     # no index tick for N s during market => stand down
+  rest_bootstrap: true
+
+journal:
+  dir: "logs"
+  level: INFO
